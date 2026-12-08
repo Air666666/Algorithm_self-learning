@@ -4,48 +4,67 @@
 // Source: src/class035/Code03_InsertDeleteRandom.java
 // Generated from the Java AST; shared-reference arrays preserve Java mutation
 // semantics.
-#include "../../include/jcompat.hpp"
-using namespace j;
-struct Code03_InsertDeleteRandom {
-  struct RandomizedSet;
-  struct RandomizedSet {
-    JMap<int, int> map = {};
-    JList<int> arr = {};
-    String toString() const { return j::str(static_cast<const void *>(this)); }
+
+#include <iostream>
+#include <unordered_map>
+#include <vector>
+#include <random>
+using namespace std;
+
+class RandomizedSet {
+public:
+    // 哈希表：数值 -> 在数组中的下标
+    unordered_map<int, int> mp;
+
+    // 动态数组
+    vector<int> arr;
+
+    // 随机数引擎
+    mt19937 rng;
+
     RandomizedSet() {
-      (map = JMap<int, int>());
-      (arr = JList<int>());
+        rng.seed(random_device{}());
     }
+
+    // 插入元素
     bool insert(int val) {
-      if (map.containsKey(val)) {
-        return false;
-      }
-      map.put(val, arr.size());
-      arr.add(val);
-      return true;
+        if (mp.find(val) != mp.end()) {
+            return false;
+        }
+
+        mp[val] = arr.size();
+        arr.push_back(val);
+
+        return true;
     }
+
+    // 删除元素
     bool remove(int val) {
-      if ((!map.containsKey(val))) {
-        return false;
-      }
-      int valIndex = map.get(val);
-      int endValue = arr.get((arr.size() - 1));
-      map.put(endValue, valIndex);
-      arr.set(valIndex, endValue);
-      map.remove(val);
-      arr.remove((arr.size() - 1));
-      return true;
+        if (mp.find(val) == mp.end()) {
+            return false;
+        }
+
+        int valIndex = mp[val];
+        int endValue = arr.back();
+
+        // 用最后一个元素覆盖要删除的元素
+        arr[valIndex] = endValue;
+        mp[endValue] = valIndex;
+
+        // 删除数组最后一个元素
+        arr.pop_back();
+
+        // 删除哈希表中的记录
+        mp.erase(val);
+
+        return true;
     }
+
+    // 随机获取一个元素
     int getRandom() {
-      return arr.get(static_cast<int>([&]() {
-        auto jleft = j::random();
-        auto jright = arr.size();
-        return (jleft * jright);
-      }()));
+        uniform_int_distribution<int> dist(0, arr.size() - 1);
+        return arr[dist(rng)];
     }
-  };
-  String toString() const { return j::str(static_cast<const void *>(this)); }
-  Code03_InsertDeleteRandom() {}
 };
 
 /* Original teaching comments:
